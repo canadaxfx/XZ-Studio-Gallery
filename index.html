@@ -1135,6 +1135,10 @@
         box-shadow: 0 1px 3px rgba(var(--gold-dr), 0.4), 0 1px 2px rgba(0, 0, 0, 0.06);
       }
       .media-tab.active:hover { background: var(--grad-gold-h); }
+      /* Shape 横/竖 row (2026-12-17): narrower, slimmer second row under Photos/Videos */
+      .shape-filter-tabs { max-width: 560px; padding: 3px; }
+      .shape-filter-tabs .media-tab { padding-top: 4px; padding-bottom: 4px; }
+      @media (max-width: 600px) { .shape-filter-tabs .media-tab { flex: 1 1 auto; padding-left: 4px; padding-right: 4px; } }
 
       .date-select-wrapper {
         display: flex;
@@ -2680,6 +2684,12 @@
           <button class="media-tab" data-media="photo" onclick="setMediaFilter('photo')">📷 Photos 图片</button>
           <button class="media-tab" data-media="video" onclick="setMediaFilter('video')">🎬 Videos 视频</button>
         </div>
+        <div class="media-filter-tabs shape-filter-tabs hidden" id="shapeFilterTabs">
+          <button class="media-tab active" data-shape="all" onclick="setShapeFilter('all')">All 全部</button>
+          <button class="media-tab" data-shape="landscape" onclick="setShapeFilter('landscape')">▭ 横 Landscape</button>
+          <button class="media-tab" data-shape="portrait" onclick="setShapeFilter('portrait')">▯ 竖 Portrait</button>
+          <button class="media-tab" data-shape="square" onclick="setShapeFilter('square')">◻ 方 Square</button>
+        </div>
 
         <div class="source-filters">
           <div class="source-chip active" data-filter="all"><span class="chip-en">All</span><span class="chip-zh">全部</span></div>
@@ -3861,6 +3871,27 @@
         if (!ks.size) ks.add('weibo');
         return ks;
       }
+      /* ---------- Shape filter 横/竖 — button row under Photos/Videos. width/height are the DISPLAYED
+         size, written by autosync (back-filled 2026-12-17). Items without them (YouTube, mp3) show only under "All". ---------- */
+      let currentShapeFilter = 'all';
+      function itemShape(item) {
+        const w = +item.width, h = +item.height;
+        if (!w || !h) return '';
+        return h > w * 1.05 ? 'portrait' : (w > h * 1.05 ? 'landscape' : 'square');
+      }
+      function matchesShapeFilter(item) { return currentShapeFilter === 'all' || itemShape(item) === currentShapeFilter; }
+      // The row appears only once the loaded data carries sizes (the live JSON gets them as autosync publishes).
+      function showShapeFilterIfData(items) {
+        const row = document.getElementById('shapeFilterTabs'); if (!row) return;
+        const has = (items || []).some(i => i && i.width);
+        row.classList.toggle('hidden', !has);
+        if (!has) currentShapeFilter = 'all';
+      }
+      function setShapeFilter(shape) {
+        currentShapeFilter = shape;
+        document.querySelectorAll('.media-tab[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === shape));
+        applyAllFilters();
+      }
       function matchesPlatformFilter(item, sVal) {
         if (!sVal || sVal === 'all') return true;
         const ks = itemPlatKeys(item);
@@ -4464,7 +4495,7 @@
         }
         if (media === 'photo' || media === 'video') {
           currentMediaFilter = media;
-          document.querySelectorAll('.media-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.media === media));
+          document.querySelectorAll('.media-tab[data-media]').forEach(btn => btn.classList.toggle('active', btn.dataset.media === media));
         }
         if (q) {
           currentSearchQuery = q.toLowerCase();
@@ -4543,6 +4574,7 @@
             yearSelect.appendChild(opt);
           });
           buildPlatformFilter(photoData);
+          showShapeFilterIfData(photoData);
           if (window.cselBuild) window.cselBuild('filterYear');
 
           if (!applyDeepLinkParams()) initializeTimeline();
@@ -5517,6 +5549,7 @@
           if (dVal !== 'all' && pDay !== dVal) return false;
         }
         if (!matchesPlatformFilter(item, sVal)) return false;
+        if (!matchesShapeFilter(item)) return false;
         return true;
       }
 
@@ -5564,7 +5597,7 @@
         resetBtn.classList.toggle('hidden', !hasActiveDropdownFilters());
         elClearSearchBtn.style.display = currentSearchQuery ? "block" : "none";
 
-        const filtersActive = hasActiveDropdownFilters() || currentMediaFilter !== 'all' || currentFilter !== 'all';
+        const filtersActive = hasActiveDropdownFilters() || currentMediaFilter !== 'all' || currentFilter !== 'all' || currentShapeFilter !== 'all';
 
         if (!filtersActive && !currentSearchQuery) {
           initializeTimeline();
@@ -5874,7 +5907,7 @@
         currentMediaFilter = type;
         expandedYears.clear();
         yearPaginationSettings = {};
-        document.querySelectorAll('.media-tab').forEach(btn => {
+        document.querySelectorAll('.media-tab[data-media]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.media === type);
         });
         const sourcesSection = document.getElementById('sources-section');
