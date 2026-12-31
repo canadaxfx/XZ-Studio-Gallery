@@ -352,7 +352,9 @@
 
     /* ---------- Data loading ---------- */
     let photoData = [];
-    const YEAR_FILES = [2026,2025,2024,2023,2022,2021,2020,2019];
+    // Newest first, up to the current year in Beijing (UTC+8); a year without a file yet is skipped.
+    const latestYear = Math.max(2027, new Date(Date.now() + 8 * 3600e3).getUTCFullYear());
+    const YEAR_FILES = Array.from({ length: latestYear - 2019 + 1 }, (_, i) => latestYear - i);
 
     async function loadData() {
       const all = [];
