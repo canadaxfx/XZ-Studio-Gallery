@@ -3140,7 +3140,7 @@
 // ============================================================
 
       /* ---------- Core Variables ---------- */
-      const DATA_VER = '20261101-1'; // bump when pushing new JSON to GitHub
+      const DATA_VER = '20261231-1'; // bump when pushing new JSON to GitHub
       let photoData = [];
       let currentRenderData = [];
       let expandedYears = new Set();
@@ -4644,7 +4644,9 @@
           if (!Array.isArray(allPhotos) || allPhotos.length === 0)
             throw new Error("No valid photo data found");
 
-          allPhotos.sort((a, b) => new Date(b.date) - new Date(a.date));
+          // Newest first; same day: by postTime (Beijing time), posts without a time last. Ties keep the JSON order.
+          allPhotos.sort((a, b) => new Date(b.date) - new Date(a.date)
+            || (b.postTime || "").localeCompare(a.postTime || ""));
           allPhotos.forEach((photo, index) => {
             photo.id = index + 1;
           });
