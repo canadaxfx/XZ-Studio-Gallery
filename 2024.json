@@ -6015,7 +6015,11 @@
         "link": "https://www.douyin.com/video/7435668326262557986",
         "description": "",
         "postText": "#肖战专辑我们 至简的世界，万物归真，《我们》明天见。@肖战 #肖战",
-        "englishTags": [],
+        "englishTags": [
+            "douyin",
+            "album",
+            "our"
+        ],
         "source": [
             "专辑我们"
         ],
@@ -24805,7 +24809,10 @@
         "link": "https://www.douyin.com/video/7325624588732304650",
         "description": "",
         "postText": "和@欧莱雅PRO 品牌全球代言人@肖战 一起，核心修护，秀发焕现柔顺亮，新年万事皆「瞬顺」！",
-        "englishTags": [],
+        "englishTags": [
+            "l'oreal pro",
+            "douyin"
+        ],
         "source": [
             "欧莱雅PRO"
         ],
